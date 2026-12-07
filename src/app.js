@@ -119,11 +119,12 @@ const S = {
   e: [],            // 家の日 { name, k:'kyu'|'shin', m, d }
   j: true,          // 旧暦1日・15日の印
   r: false,         // 六曜
+  p: 'A4',          // 紙の大きさ（A4 / A3）
 };
 const todayN = Math.floor((Date.now() + 9 * 3600000) / DAYMS);
 
 function encodeState() {
-  const o = { t: S.t, e: S.e.map((x) => [x.name, x.k === 'shin' ? 1 : 0, x.m, x.d]), j: S.j ? 1 : 0, r: S.r ? 1 : 0 };
+  const o = { t: S.t, e: S.e.map((x) => [x.name, x.k === 'shin' ? 1 : 0, x.m, x.d]), j: S.j ? 1 : 0, r: S.r ? 1 : 0, p: S.p === 'A3' ? 3 : 4 };
   const bytes = new TextEncoder().encode(JSON.stringify(o));
   let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); });
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -135,14 +136,14 @@ function decodeState(s) {
     S.t = String(o.t || '').slice(0, 30);
     S.e = (o.e || []).slice(0, 20).map(([name, k, m, d]) => ({ name: String(name).slice(0, 20), k: k ? 'shin' : 'kyu', m: +m, d: +d }))
       .filter((x) => x.m >= 1 && x.m <= 12 && x.d >= 1 && x.d <= 31);
-    S.j = o.j !== 0; S.r = o.r === 1;
+    S.j = o.j !== 0; S.r = o.r === 1; S.p = o.p === 3 ? 'A3' : 'A4';
     return true;
   } catch { return false; }
 }
 function save() {
   const code = encodeState();
   try { localStorage.setItem('kyureki-cal', code); } catch { /* 保存できない端末もある */ }
-  history.replaceState(null, '', S.t || S.e.length || !S.j || S.r ? '#c=' + code : location.pathname + location.search);
+  history.replaceState(null, '', S.t || S.e.length || !S.j || S.r || S.p === 'A3' ? '#c=' + code : location.pathname + location.search);
 }
 
 // ---- 1か月の紙 -------------------------------------------------------------
@@ -269,6 +270,15 @@ function fillDays() {
   sel.value = String(Math.min(cur, max));
 }
 
+// 紙の大きさ（縦向き・余白8mm）。紙面の中は紙の幅に合わせて大きくなるので、A3でも同じ見た目のまま2倍の大きさになる
+const PAPER = { A4: [210, 297], A3: [297, 420] };
+function applyPaper() {
+  const [w, h] = PAPER[S.p] || PAPER.A4;
+  document.documentElement.style.setProperty('--pw', `${w - 16}mm`);
+  document.documentElement.style.setProperty('--ph', `${h - 16}mm`);
+  $('#pageSize').textContent = `@page{size:${S.p} portrait;margin:8mm}`;
+}
+
 function printSheets(html) {
   const p = $('#print');
   p.innerHTML = html;
@@ -289,6 +299,8 @@ function init() {
   $('#title').value = S.t;
   $('#optJ').checked = S.j;
   $('#optR').checked = S.r;
+  $(S.p === 'A3' ? '#pA3' : '#pA4').checked = true;
+  applyPaper();
   $('#ieM').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}月</option>`).join('');
   fillDays();
   renderIe();
@@ -300,6 +312,7 @@ function init() {
   $('#title').oninput = (e) => { S.t = e.target.value.slice(0, 30); save(); renderView(); };
   $('#optJ').onchange = (e) => { S.j = e.target.checked; save(); renderView(); };
   $('#optR').onchange = (e) => { S.r = e.target.checked; save(); renderView(); };
+  for (const r of document.querySelectorAll('input[name=paper]')) r.onchange = (e) => { S.p = e.target.value; applyPaper(); save(); };
   $('#ieK').onchange = fillDays;
   $('#ieM').onchange = fillDays;
   $('#ieAdd').onclick = () => {

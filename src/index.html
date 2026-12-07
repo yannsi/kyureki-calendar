@@ -112,22 +112,23 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 }
 #print{display:none}
 /* 印刷の前に、見えない所で紙を並べて一覧の大きさを測る */
-@media screen{ body.printing #print{display:block;position:fixed;left:-10000px;top:0;width:194mm;container-type:inline-size} }
+@media screen{ body.printing #print{display:block;position:fixed;left:-10000px;top:0;width:var(--pw,194mm);container-type:inline-size} }
 
 /* ---- 印刷：A4縦に1か月1枚 ---- */
-@page{size:A4 portrait;margin:8mm}
+
 @media print{
   body{background:#fff}
   .bar, main > :not(.paperwrap){display:none !important}
   main{display:block;padding:0;max-width:none}
   body.printing main{display:none !important}
   body.printing #print{display:block}
-  .paperwrap, #print{width:194mm;container-type:inline-size}
-  .sheet{width:194mm;height:281mm;aspect-ratio:auto;box-shadow:none;border-radius:0;padding:0;break-after:page;page-break-after:always}
+  .paperwrap, #print{width:var(--pw,194mm);container-type:inline-size}
+  .sheet{width:var(--pw,194mm);height:var(--ph,281mm);aspect-ratio:auto;box-shadow:none;border-radius:0;padding:0;break-after:page;page-break-after:always}
   .sheet:last-child{break-after:auto;page-break-after:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<style id="pageSize">@page{size:A4 portrait;margin:8mm}</style>
 </head>
 <body>
 <header class="bar">
@@ -152,7 +153,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <button class="btn" id="yearBtn" type="button">12か月を印刷</button>
       <button class="btn" id="listBtn" type="button">行事一覧を印刷</button>
     </div>
-    <p class="hint">A4縦で印刷されます。印刷の画面で「背景のグラフィック」をオンにすると、行事の色も出ます。</p>
+    <div class="row" role="radiogroup" aria-label="紙の大きさ">
+      <label class="ck"><input type="radio" name="paper" value="A4" id="pA4"> A4（ふつうの紙）</label>
+      <label class="ck"><input type="radio" name="paper" value="A3" id="pA3"> A3（A4の2倍。壁に貼るとき）</label>
+    </div>
+    <p class="hint">縦向きで印刷されます。印刷の画面で、紙の大きさを同じにしてください。「背景のグラフィック」をオンにすると、行事の色も出ます。<br>
+      家のプリンターでA3が使えないときは、印刷の画面で「PDFに保存」を選び、コンビニのマルチコピー機でA3に印刷できます。</p>
   </div>
 
   <div class="panel">
