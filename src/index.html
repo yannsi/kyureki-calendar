@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大きな字の旧暦カレンダー</title>
+<meta name="description" content="旧暦と沖縄の行事が入った、大きな字のカレンダー。A4に1か月ずつ印刷できます。">
+<meta name="theme-color" content="#8a3b12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff; --desk:#f4efe8; --ink:#1f1a16; --muted:#6b5f55; --line:#cbbfb2; --rule:#8c7f73;
+  --accent:#8a3b12; --accent-ink:#fff; --soft:#f7e9df;
+  --sun:#c62828; --sat:#1f5fbf;
+  --ev:#fde2c8; --ev-ink:#7a2d05; --ie:#d9ecd9; --ie-ink:#1d5a2c; --ju:#8a3b12;
+  --font:"BIZ UDPGothic","BIZ UDゴシック","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---- 上の帯 ---- */
+.bar{background:var(--accent);color:var(--accent-ink);padding:12px 16px}
+.bar h1{margin:0;font-size:20px;letter-spacing:.04em}
+.bar p{margin:2px 0 0;font-size:14px;opacity:.9}
+
+main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav #ym{font-size:24px;font-weight:700;min-width:7.5em;text-align:center}
+@media (max-width:520px){ .nav #ym{order:-1;width:100%;text-align:left;min-width:0} }
+.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:17px;min-height:48px}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.panel h2{margin:0;font-size:18px}
+.panel p.hint{margin:0;color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],select{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:10px;font-size:17px;min-height:48px;color:var(--ink)}
+input[type=text]{flex:1 1 14em;min-width:0}
+label.ck{display:flex;align-items:center;gap:8px;min-height:44px}
+label.ck input{width:22px;height:22px}
+#ieList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#ieList li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--ie-ink);border-radius:8px;padding:6px 10px}
+#ieList li.none{border:0;color:var(--muted);padding:0}
+#ieList .iek{color:var(--muted);font-size:15px;white-space:nowrap}
+#ieList .ien{flex:1;font-weight:700}
+#ieList .del{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;color:var(--muted);min-height:40px}
+#shareMsg{color:var(--accent);font-weight:700}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+
+/* ---- 紙（画面でも印刷でも同じ形。大きさは紙の幅に合わせて cqw で決める） ---- */
+.paperwrap{container-type:inline-size}
+.sheet{background:var(--paper);color:#1a1a1a;aspect-ratio:194/281;width:100%;display:flex;flex-direction:column;padding:2.2cqw 2.2cqw 1.6cqw;
+  box-shadow:0 2px 10px rgba(60,40,20,.15);border-radius:6px;overflow:hidden}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:2cqw;border-bottom:.5cqw solid var(--accent);padding-bottom:1cqw}
+.ttl{display:flex;align-items:baseline;gap:.6cqw;line-height:1}
+.ttl .yy{font-size:4.2cqw;font-weight:700;color:var(--muted)}
+.ttl .mm{font-size:13cqw;font-weight:700;color:var(--accent);letter-spacing:-.02em}
+.ttl .gt{font-size:5.5cqw;font-weight:700}
+.sub{text-align:right;font-size:3.4cqw;font-weight:700;line-height:1.35}
+.sub .who{font-size:3.8cqw;color:var(--accent)}
+.sub .small{font-size:2.6cqw;color:var(--muted);font-weight:400}
+
+.wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-weight:700;font-size:3cqw;padding:.8cqw 0 .5cqw}
+.wk .sun{color:var(--sun)} .wk .sat{color:var(--sat)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(var(--rows),1fr);height:min(calc(var(--rows) * 15cqw), 84cqw);
+  border-top:.25cqw solid var(--rule);border-left:.25cqw solid var(--rule)}
+.c{border-right:.25cqw solid var(--rule);border-bottom:.25cqw solid var(--rule);padding:.4cqw .6cqw;display:flex;flex-direction:column;gap:.3cqw;min-width:0;overflow:hidden}
+.c.out{background:#f3f0ec}
+.c .d{font-size:5.8cqw;font-weight:700;line-height:1}
+.c.sun .d{color:var(--sun)} .c.sat .d{color:var(--sat)}
+.c .kyu{font-size:2.1cqw;color:#4a4038;line-height:1.1;white-space:nowrap}
+.c .kyu.ju{color:var(--ju);font-weight:700}
+.c .rk{margin-left:.5cqw;color:var(--muted);font-weight:400}
+.c .hol{font-size:2cqw;color:var(--sun);font-weight:700;line-height:1.1;white-space:nowrap}
+.c .ev{display:block;background:var(--ev);color:var(--ev-ink);font-weight:700;font-size:2.3cqw;line-height:1.15;border-radius:.5cqw;padding:.2cqw .4cqw;overflow-wrap:anywhere}
+.c .ev.long{font-size:1.9cqw}
+.c .ev.ie{background:var(--ie);color:var(--ie-ink)}
+
+.list{flex:1;min-height:0;overflow:hidden;padding-top:1.6cqw}
+.list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw 2.4cqw;font-size:2.7cqw;line-height:1.4}
+.list li{border-left:.9cqw solid #e59a5c;padding-left:1.2cqw;break-inside:avoid}
+.list li.ie{border-left-color:#5a9e6a}
+.list li.none{border:0;color:var(--muted);grid-column:1/-1;padding:0}
+.list .lh{display:flex;flex-wrap:wrap;gap:0 1.2cqw;align-items:baseline}
+.list .ld{font-weight:700;color:var(--accent)}
+.list li.ie .ld{color:var(--ie-ink)}
+.list .lk{color:var(--muted);font-size:.85em}
+.list p{margin:.2cqw 0 0;color:#3d3530;font-size:.9em}
+.list.s1 ul{font-size:2.4cqw} .list.s2 ul{font-size:2.1cqw}
+.list.nonote p{display:none}
+.lg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4cqw 2cqw;font-size:2cqw;color:var(--muted);border-top:.15cqw solid var(--line);padding-top:.8cqw}
+.lg b{color:var(--ju)}
+
+/* 1年の行事一覧 */
+.ylist table{width:100%;border-collapse:collapse;margin-top:1.5cqw;font-size:3.1cqw}
+.ylist td{border-bottom:.2cqw solid var(--line);padding:1.05cqw .8cqw;vertical-align:baseline}
+.ylist .yd{font-weight:700;color:var(--accent);white-space:nowrap;width:1%}
+.ylist .yd small{font-size:.75em;color:var(--muted);font-weight:400}
+.ylist .yn{font-weight:700}
+.ylist .yk{color:var(--muted);font-size:.8em;white-space:nowrap;text-align:right}
+.ylist tr.ie .yd{color:var(--ie-ink)}
+.ylist table + .lg{margin-top:auto}
+
+@media screen{
+  .c.today{outline:.6cqw solid #e0a100;outline-offset:-.6cqw;background:#fff8dc}
+}
+#print{display:none}
+/* 印刷の前に、見えない所で紙を並べて一覧の大きさを測る */
+@media screen{ body.printing #print{display:block;position:fixed;left:-10000px;top:0;width:194mm;container-type:inline-size} }
+
+/* ---- 印刷：A4縦に1か月1枚 ---- */
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  body{background:#fff}
+  .bar, main > :not(.paperwrap){display:none !important}
+  main{display:block;padding:0;max-width:none}
+  body.printing main{display:none !important}
+  body.printing #print{display:block}
+  .paperwrap, #print{width:194mm;container-type:inline-size}
+  .sheet{width:194mm;height:281mm;aspect-ratio:auto;box-shadow:none;border-radius:0;padding:0;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>大きな字の旧暦カレンダー</h1>
+  <p>旧暦と沖縄の行事入り。A4に1か月ずつ印刷できます</p>
+</header>
+
+<main>
+  <div class="nav">
+    <button class="btn" id="prev" type="button" aria-label="前の月">◀ 前の月</button>
+    <div id="ym" aria-live="polite"></div>
+    <button class="btn" id="next" type="button" aria-label="次の月">次の月 ▶</button>
+    <button class="btn" id="todayBtn" type="button">今月</button>
+  </div>
+
+  <div class="paperwrap" id="view"></div>
+
+  <div class="panel">
+    <h2>印刷する</h2>
+    <div class="row">
+      <button class="btn main" id="monthBtn" type="button">この月を印刷</button>
+      <button class="btn" id="yearBtn" type="button">12か月を印刷</button>
+      <button class="btn" id="listBtn" type="button">行事一覧を印刷</button>
+    </div>
+    <p class="hint">A4縦で印刷されます。印刷の画面で「背景のグラフィック」をオンにすると、行事の色も出ます。</p>
+  </div>
+
+  <div class="panel">
+    <h2>家の日（命日・御願など）</h2>
+    <p class="hint">旧暦で決まっている命日や、家の御願の日を入れると、毎年その日にカレンダーへ出ます。</p>
+    <div class="row">
+      <input type="text" id="ieN" maxlength="20" placeholder="例：おじいの命日">
+    </div>
+    <div class="row">
+      <select id="ieK" aria-label="暦"><option value="kyu">旧暦</option><option value="shin">新暦</option></select>
+      <select id="ieM" aria-label="月"></select>
+      <select id="ieD" aria-label="日"></select>
+      <button class="btn main" id="ieAdd" type="button">入れる</button>
+    </div>
+    <ul id="ieList"></ul>
+  </div>
+
+  <div class="panel">
+    <h2>カレンダーの名前・表示</h2>
+    <div class="row"><input type="text" id="title" maxlength="30" placeholder="例：〇〇さんの家（なくてもよい）"></div>
+    <label class="ck"><input type="checkbox" id="optJ"> 旧暦の1日・15日に ◎ を付ける</label>
+    <label class="ck"><input type="checkbox" id="optR"> 六曜（大安・仏滅など）を出す</label>
+  </div>
+
+  <div class="panel">
+    <h2>リンクで送る</h2>
+    <p class="hint">名前と家の日はリンクの中にだけ入り、どこにも保存されません。リンクを持っている人は誰でも見られます。</p>
+    <div class="row"><button class="btn" id="shareBtn" type="button">リンクを送る・コピー</button><span id="shareMsg" aria-live="polite"></span></div>
+  </div>
+
+  <details class="panel">
+    <summary>このカレンダーについて</summary>
+    <p class="hint">旧暦は天保暦の決まりで天文計算した表（1990〜2070年）を使っています。2022〜2069年を表示できます。
+      行事は旧暦や二十四節気から計算していますが、地域や家によって日・やり方が違うことがあります。祝日は2022年以降の祝日法で計算しているので、法律が変わったときは直す必要があります。</p>
+  </details>
+</main>
+
+<div id="print"></div>
+
+<script type="module">
+/*__SCRIPT__*/
+</script>
+</body>
+</html>
