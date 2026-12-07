@@ -249,6 +249,8 @@ function renderView() {
   $('#ym').textContent = `${S.y}年${S.m}月`;
   $('#view').innerHTML = sheetHTML(S.y, S.m);
   fitLists($('#view'));
+  // 字の形（BIZ UDPゴシック）が届いたあとで、もう一度測り直す
+  document.fonts?.ready.then(() => fitLists($('#view')));
   $('#prev').disabled = S.y === MIN_YEAR && S.m === 1;
   $('#next').disabled = S.y === MAX_YEAR && S.m === 12;
   $('#yearBtn').textContent = `${S.y}年の12か月を印刷`;
@@ -275,7 +277,7 @@ const PAPER = { A4: [210, 297], A3: [297, 420] };
 function applyPaper() {
   const [w, h] = PAPER[S.p] || PAPER.A4;
   document.documentElement.style.setProperty('--pw', `${w - 16}mm`);
-  document.documentElement.style.setProperty('--ph', `${h - 16}mm`);
+  document.documentElement.style.setProperty('--ph', `${((w - 16) * 258 / 194).toFixed(1)}mm`);
   $('#pageSize').textContent = `@page{size:${S.p} portrait;margin:8mm}`;
 }
 
