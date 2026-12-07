@@ -122,8 +122,9 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   main{display:block;padding:0;max-width:none}
   body.printing main{display:none !important}
   body.printing #print{display:block}
-  .paperwrap, #print{width:var(--pw,194mm);container-type:inline-size}
-  .sheet{width:var(--pw,194mm);height:var(--ph,281mm);aspect-ratio:auto;box-shadow:none;border-radius:0;padding:0;break-after:page;page-break-after:always}
+  /* 紙の大きさに合わせて広がる（iPhone の Safari など、@page の大きさを使わない印刷でも1枚に収まる） */
+  .paperwrap, #print{width:auto;container-type:inline-size}
+  .sheet{width:100%;height:auto;aspect-ratio:194/278;box-shadow:none;border-radius:0;padding:0;break-after:page;page-break-after:always;break-inside:avoid}
   .sheet:last-child{break-after:auto;page-break-after:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
