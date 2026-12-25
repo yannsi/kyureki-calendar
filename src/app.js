@@ -142,7 +142,21 @@ function decodeState(s) {
     return true;
   } catch { return false; }
 }
+// 届いたリンクを見ている間は guest = true。自分のカレンダー（mine）は、確かめるまで上書きしない
+let guest = false, mine = '';
+const loadMine = () => { try { return localStorage.getItem('kyureki-cal') || ''; } catch { return ''; } };
+function backToMine() {
+  guest = false;
+  S.t = ''; S.e = []; decodeState(mine);
+  history.replaceState(null, '', location.pathname + location.search);
+  showState();
+}
+/** 画面の設定を保存する。届いたカレンダーを変えようとしたときは、先に確かめる */
 function save() {
+  if (guest) {
+    if (!confirm('届いたカレンダーを、自分のカレンダーにしますか？\n\n「OK」… 届いた方を使います（自分の名前と家の日は消えます）\n「キャンセル」… 変えずに、自分のカレンダーに戻ります')) { backToMine(); return; }
+    guest = false; $('#guest').hidden = true;
+  }
   const code = encodeState();
   try { localStorage.setItem('kyureki-cal', code); } catch { /* 保存できない端末もある */ }
   history.replaceState(null, '', S.t || S.e.length || !S.j || S.r || S.p === 'A3' ? '#c=' + code : location.pathname + location.search);
@@ -293,23 +307,36 @@ function printSheets(html) {
   setTimeout(() => window.print(), 50);
 }
 
-function init() {
-  const h = location.hash.match(/^#c=([\w-]+)/);
-  if (h) decodeState(h[1]);
-  else { try { const s = localStorage.getItem('kyureki-cal'); if (s) decodeState(s); } catch { /* なし */ } }
-  if (S.y < MIN_YEAR) S.y = MIN_YEAR;
-  if (S.y > MAX_YEAR) S.y = MAX_YEAR;
-
+/** 名前・家の日・設定を画面に出す */
+function showState() {
   $('#title').value = S.t;
   $('#optJ').checked = S.j;
   $('#optR').checked = S.r;
   $(S.p === 'A3' ? '#pA3' : '#pA4').checked = true;
+  $('#guest').hidden = !guest;
   applyPaper();
-  $('#ieM').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}月</option>`).join('');
-  fillDays();
   renderIe();
   renderView();
+}
 
+function init() {
+  const h = location.hash.match(/^#c=([\w-]+)/);
+  mine = loadMine();
+  if (mine) decodeState(mine);
+  if (h) {
+    const own = { t: S.t, e: S.e }, code = encodeState();
+    if (decodeState(h[1])) guest = !!(own.t || own.e.length) && encodeState() !== code;
+  }
+  if (S.y < MIN_YEAR) S.y = MIN_YEAR;
+  if (S.y > MAX_YEAR) S.y = MAX_YEAR;
+
+  $('#ieM').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}月</option>`).join('');
+  fillDays();
+  showState();
+
+  $('#backMine').onclick = backToMine;
+  // ページを開いたまま、別のリンクを開いたとき
+  window.addEventListener('hashchange', () => { window.scrollTo(0, 0); location.reload(); });
   $('#prev').onclick = () => { if (--S.m < 1) { S.m = 12; S.y--; } renderView(); };
   $('#next').onclick = () => { if (++S.m > 12) { S.m = 1; S.y++; } renderView(); };
   $('#todayBtn').onclick = () => { S.y = now.getUTCFullYear(); S.m = now.getUTCMonth() + 1; renderView(); };
@@ -335,7 +362,7 @@ function init() {
   $('#yearBtn').onclick = () => printSheets(Array.from({ length: 12 }, (_, i) => sheetHTML(S.y, i + 1)).join(''));
   $('#listBtn').onclick = () => printSheets(yearListHTML(S.y));
   $('#shareBtn').onclick = async () => {
-    save();
+    if (!guest) save();   // 届いたものをそのまま送るときは、自分のカレンダーに触らない
     const url = location.href;
     const text = `旧暦カレンダー${S.t ? '：' + S.t : ''}`;
     try {

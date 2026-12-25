@@ -1,6 +1,6 @@
 // 大きな字の旧暦カレンダー：一度開いたら、ページを端末に保存して、ネットのない所でも開けるようにする
 // VERSION は build.mjs が中身から自動で付けるので、手で直さない（直すのは src/sw.js）
-const VERSION = "kyureki-calendar-c083281186";
+const VERSION = "kyureki-calendar-431553a68d";
 const FONTS = "kyureki-calendar-fonts";
 
 self.addEventListener("install", e => {

@@ -42,6 +42,7 @@ main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:16px}
 
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
 .panel h2{margin:0;font-size:18px}
+.panel[hidden]{display:none}
 .panel p.hint{margin:0;color:var(--muted);font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input[type=text],select{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:10px;font-size:17px;min-height:48px;color:var(--ink)}
@@ -138,10 +139,15 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <body>
 <header class="bar">
   <h1>大きな字の旧暦カレンダー</h1>
-  <p>旧暦と沖縄の行事入り。A4・A3に1か月ずつ印刷できます <small style="opacity:.75">（2026年12月26日 版5）</small></p>
+  <p>旧暦と沖縄の行事入り。A4・A3に1か月ずつ印刷できます <small style="opacity:.75">（2026年12月26日 版6）</small></p>
 </header>
 
 <main>
+  <div class="panel" id="guest" hidden>
+    <p style="margin:0"><b>届いたカレンダーを見ています。</b>自分のカレンダーは、そのまま残っています。</p>
+    <div class="row"><button class="btn main" id="backMine" type="button">自分のカレンダーに戻る</button></div>
+  </div>
+
   <div class="nav">
     <button class="btn" id="prev" type="button" aria-label="前の月">◀ 前の月</button>
     <div id="ym" aria-live="polite"></div>
