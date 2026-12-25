@@ -99,6 +99,8 @@ function ieOfYear(y, ie) {
     if (e.k === 'shin') {
       const last = new Date(Date.UTC(y, e.m, 0)).getUTCDate();
       if (e.d <= last) out.push({ n: dn(y, e.m, e.d), name: e.name, kyu: '', note: '' });
+      else out.push({ n: dn(y, e.m, last), name: e.name, kyu: `新暦${e.m}月${e.d}日`,   // 2月29日で、うるう年でない年
+        note: `この年の${e.m}月は${last}日までなので、${last}日にしています` });
       continue;
     }
     for (const ky of [y - 1, y]) {
@@ -346,3 +348,9 @@ function init() {
   window.addEventListener('beforeprint', () => { if (!document.body.classList.contains('printing')) fitLists($('#view')); });
 }
 init();
+
+// ---- ネットなしでも開けるようにする（保存の中身は sw.js） ----------------
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
+    .then(() => { $('#offMsg').textContent = 'この端末に保存しました。ネットがなくても開けます。'; }).catch(() => {});
+}

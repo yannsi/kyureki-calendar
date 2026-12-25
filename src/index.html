@@ -6,6 +6,10 @@
 <title>大きな字の旧暦カレンダー</title>
 <meta name="description" content="旧暦と沖縄の行事が入った、大きな字のカレンダー。A4に1か月ずつ印刷できます。">
 <meta name="theme-color" content="#8a3b12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="旧暦カレンダー">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
@@ -134,7 +138,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <body>
 <header class="bar">
   <h1>大きな字の旧暦カレンダー</h1>
-  <p>旧暦と沖縄の行事入り。A4・A3に1か月ずつ印刷できます <small style="opacity:.75">（2026年12月7日 版4）</small></p>
+  <p>旧暦と沖縄の行事入り。A4・A3に1か月ずつ印刷できます <small style="opacity:.75">（2026年12月26日 版5）</small></p>
 </header>
 
 <main>
@@ -188,6 +192,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <h2>リンクで送る</h2>
     <p class="hint">名前と家の日はリンクの中にだけ入り、どこにも保存されません。リンクを持っている人は誰でも見られます。</p>
     <div class="row"><button class="btn" id="shareBtn" type="button">リンクを送る・コピー</button><span id="shareMsg" aria-live="polite"></span></div>
+  </div>
+
+  <div class="panel">
+    <h2>ホーム画面に置く</h2>
+    <p class="hint">iPhoneはSafariの共有ボタン →「ホーム画面に追加」、AndroidはChromeのメニュー（︙）→「ホーム画面に追加」で、アプリのように開けます。<br>
+      iPhoneでは、名前と家の日はホーム画面のアプリに引きつがれません。置いたあとで、アプリの方に入れてください。</p>
+    <p class="hint" id="offMsg" aria-live="polite"></p>
   </div>
 
   <details class="panel">
